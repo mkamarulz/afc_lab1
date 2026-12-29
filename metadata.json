@@ -1,0 +1,6 @@
+{
+  "name": "PY Line Explorer",
+  "description": "An interactive teaching simulation exploring Automatic Fare Collection (AFC) architecture and sample station data for Malaysia's MRT Putrajaya Line.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,121 @@
+{
+  "datasetStatus": "SAMPLE_UNVERIFIED",
+  "teachingSimulation": true,
+  "disclaimer": "SAMPLE DATA ONLY — Do not treat intermediate stations, codes, or interchanges as verified official records. Verify and complete the full Kwasa Damansara to Putrajaya Sentral list from an official MRT Corp or Rapid KL source.",
+  "sourceToVerifyAgainst": "Official MRT Corp / Rapid KL Putrajaya Line station guide",
+  "lastUpdated": "2026-12-28",
+  "stations": [
+    {
+      "order": 1,
+      "code": "PY01-SAMPLE",
+      "name": "Kwasa Damansara",
+      "interchanges": [
+        "SAMPLE: Verify official connecting rail line code"
+      ],
+      "isSample": true,
+      "stationType": "Terminus (Verify structure)",
+      "zoneHint": "Verify zone",
+      "verificationNote": "Endpoint name requested for teaching sequence; verify exact official station code and interchange details.",
+      "afcTeachingSummary": "Northern terminus used in this simulation to demonstrate cross-line transfer validation and origin fare-cap initialization."
+    },
+    {
+      "order": 2,
+      "code": "PY-S02",
+      "name": "Sample Station — North Corridor A",
+      "interchanges": [],
+      "isSample": true,
+      "stationType": "SAMPLE — Elevated (Verify)",
+      "zoneHint": "Verify zone",
+      "verificationNote": "Placeholder entry. Replace with the real station code, official name, and interchanges from an official source.",
+      "afcTeachingSummary": "Represents a typical non-interchange suburban station where single-concourse fare gates batch transaction records to the Station Computer."
+    },
+    {
+      "order": 3,
+      "code": "PY-S03",
+      "name": "Sample Station — North Corridor B",
+      "interchanges": [
+        "SAMPLE: Placeholder feeder/commuter link (Verify)"
+      ],
+      "isSample": true,
+      "stationType": "SAMPLE — Interchange (Verify)",
+      "zoneHint": "Verify zone",
+      "verificationNote": "Placeholder entry. Replace with official MRT Putrajaya Line station code, name, and verified interchange badge.",
+      "afcTeachingSummary": "Illustrates how inter-operator or feeder-bus transfers require synchronized clearing rules in the Central System."
+    },
+    {
+      "order": 4,
+      "code": "PY-S04",
+      "name": "Sample Station — Midtown Interchange",
+      "interchanges": [
+        "SAMPLE: Placeholder rail line link 1 (Verify)",
+        "SAMPLE: Placeholder rail line link 2 (Verify)"
+      ],
+      "isSample": true,
+      "stationType": "SAMPLE — Underground Hub (Verify)",
+      "zoneHint": "Verify zone",
+      "verificationNote": "Placeholder entry. Verify exact official station names, codes, and paid-area vs. unpaid-area interchange policies.",
+      "afcTeachingSummary": "Models high-throughput multi-bank gate arrays and redundant Station Computer links typical of dense central interchanges."
+    },
+    {
+      "order": 5,
+      "code": "PY-S05",
+      "name": "Sample Station — City Underground A",
+      "interchanges": [],
+      "isSample": true,
+      "stationType": "SAMPLE — Underground (Verify)",
+      "zoneHint": "Verify zone",
+      "verificationNote": "Placeholder entry. Replace with verified official station data before non-educational use.",
+      "afcTeachingSummary": "Demonstrates offline resilience: underground gates continue validating locally if the wide-area link to the Central System drops."
+    },
+    {
+      "order": 6,
+      "code": "PY-S06",
+      "name": "Sample Station — City Interchange B",
+      "interchanges": [
+        "SAMPLE: Placeholder urban rail link (Verify)"
+      ],
+      "isSample": true,
+      "stationType": "SAMPLE — Underground (Verify)",
+      "zoneHint": "Verify zone",
+      "verificationNote": "Placeholder entry. Confirm official station sequence, code, and connecting lines from official publications.",
+      "afcTeachingSummary": "Shows tap-out / tap-in boundary handling versus seamless paid-area transfer gates within an integrated fare network."
+    },
+    {
+      "order": 7,
+      "code": "PY-S07",
+      "name": "Sample Station — South Corridor A",
+      "interchanges": [],
+      "isSample": true,
+      "stationType": "SAMPLE — Elevated (Verify)",
+      "zoneHint": "Verify zone",
+      "verificationNote": "Placeholder entry. Complete all real intermediate stations between Kwasa Damansara and Putrajaya Sentral after verification.",
+      "afcTeachingSummary": "Illustrates standard Ticket Vending Machine (TVM) top-up reconciliation and end-of-day audit packaging."
+    },
+    {
+      "order": 8,
+      "code": "PY-S08",
+      "name": "Sample Station — South Approach B",
+      "interchanges": [
+        "SAMPLE: Placeholder express/bus link (Verify)"
+      ],
+      "isSample": true,
+      "stationType": "SAMPLE — Elevated (Verify)",
+      "zoneHint": "Verify zone",
+      "verificationNote": "Placeholder entry. Replace with official verified station code, name, and interchange information.",
+      "afcTeachingSummary": "Highlights distance-based fare calculation tables pushed down from the Central System prior to service start."
+    },
+    {
+      "order": 9,
+      "code": "PY41-SAMPLE",
+      "name": "Putrajaya Sentral",
+      "interchanges": [
+        "SAMPLE: Verify official airport/transit interchange link"
+      ],
+      "isSample": true,
+      "stationType": "Terminus (Verify structure)",
+      "zoneHint": "Verify zone",
+      "verificationNote": "Endpoint name requested for teaching sequence; verify exact official station code and interchange lines from an official source.",
+      "afcTeachingSummary": "Southern terminus used in this simulation to demonstrate end-of-journey fare deduction, maximum-fare timeout rules, and clearing settlement."
+    }
+  ]
+}

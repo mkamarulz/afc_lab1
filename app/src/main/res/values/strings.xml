@@ -1,0 +1,46 @@
+<resources>
+    <string name="app_name">PY Line Explorer</string>
+    <string name="teaching_simulation_badge">TEACHING SIMULATION</string>
+    <string name="teaching_simulation_notice">Educational simulation only. No official affiliation or logos.</string>
+    <string name="sample_data_banner">Sample station dataset — verify and complete assets/stations.json from an official source.</string>
+
+    <string name="nav_afc_system">AFC System</string>
+    <string name="nav_stations">Stations</string>
+
+    <string name="afc_screen_title">AFC Architecture</string>
+    <string name="afc_screen_subtitle">Automatic Fare Collection · MRT Putrajaya Line (Teaching Simulation)</string>
+    <string name="afc_diagram_title">Interactive Data Flow Diagram</string>
+    <string name="afc_diagram_hint">Tap any node to inspect its role, interfaces, and live packet flows.</string>
+    <string name="afc_flow_filter_label">Trace a Scenario</string>
+    <string name="afc_key_flows_title">Connected Data Flows</string>
+    <string name="afc_glossary_title">Quick Concept Glossary</string>
+
+    <string name="stations_screen_title">Line Directory</string>
+    <string name="stations_screen_subtitle">Kwasa Damansara to Putrajaya Sentral · Line Order</string>
+    <string name="search_placeholder">Search station by name…</string>
+    <string name="search_clear_cd">Clear search query</string>
+    <string name="no_station_found_title">No station found</string>
+    <string name="no_station_found_subtitle">No entries match \"%1$s\". Try a shorter partial name like \"Kwasa\", \"Sample\", or \"Putrajaya\".</string>
+    <string name="reset_search_action">Reset search</string>
+    <string name="station_count_format">%1$d of %2$d stations shown</string>
+    <string name="error_loading_stations">Could not load stations.json from assets.</string>
+    <string name="retry_action">Retry</string>
+
+    <string name="detail_back_cd">Navigate back to station list</string>
+    <string name="detail_stop_position">Stop %1$d of %2$d</string>
+    <string name="detail_sample_badge">SAMPLE · VERIFY</string>
+    <string name="detail_interchanges_title">Interchange Connections</string>
+    <string name="detail_no_interchange">No interchange listed in this sample entry.</string>
+    <string name="detail_afc_equipment_title">Conceptual Station AFC Layout</string>
+    <string name="detail_afc_equipment_disclaimer">Illustrative teaching configuration — not actual station hardware counts.</string>
+    <string name="detail_simulator_title">Tap-Through Flow Simulator</string>
+    <string name="detail_simulator_subtitle">Choose a fare medium and test how a validation event travels from the gate to the central system.</string>
+    <string name="detail_simulate_tap_in">Simulate Tap In</string>
+    <string name="detail_simulate_tap_out">Simulate Tap Out</string>
+    <string name="detail_verification_title">Data Verification Required</string>
+    <string name="detail_verification_body">This entry is marked as sample teaching data. Before deploying for real transit reference, verify the official station code, name, line sequence, and interchange connections using MRT Corp or Rapid KL publications, then update app/src/main/assets/stations.json.</string>
+    <string name="detail_prev_station">Previous</string>
+    <string name="detail_next_station">Next</string>
+    <string name="detail_hero_cd">Minimalist transit concourse automatic fare collection diagram</string>
+    <string name="empty_search_cd">Magnifying glass over an empty transit route line</string>
+</resources>
