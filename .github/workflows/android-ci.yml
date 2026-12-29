@@ -98,17 +98,31 @@ jobs:
       - name: Assemble Debug APK
         run: ./gradlew :app:assembleDebug --stacktrace
 
-      - name: Prepare named Debug APK
+      - name: Prepare named Debug APK in release folder
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/py-line-explorer-debug.apk
+          mkdir -p release
+          cp app/build/outputs/apk/debug/app-debug.apk release/py-line-explorer-debug.apk
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: py-line-explorer-debug-apk
-          path: app/build/outputs/apk/debug/py-line-explorer-debug.apk
+          path: release/py-line-explorer-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Commit updated APK to release folder
+        if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[skip ci]')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release/py-line-explorer-debug.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): update py-line-explorer-debug.apk [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "No APK changes to commit."
+          fi
 
       - name: Save Debug APK to GitHub Release
         if: github.event_name == 'push'
@@ -119,7 +133,7 @@ jobs:
           body: "Automated teaching simulation debug build from commit ${{ github.sha }}."
           prerelease: true
           make_latest: "false"
-          files: app/build/outputs/apk/debug/py-line-explorer-debug.apk
+          files: release/py-line-explorer-debug.apk
 
       - name: Upload unit test report
         if: always()
