@@ -3,6 +3,9 @@ name: Android CI
 on:
   push:
     branches: [ main, master ]
+    paths-ignore:
+      - "release/**"
+      - "**.md"
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
@@ -23,6 +26,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Validate stations.json dataset
         run: |
@@ -98,27 +103,32 @@ jobs:
       - name: Assemble Debug APK
         run: ./gradlew :app:assembleDebug --stacktrace
 
-      - name: Prepare named Debug APK in release folder
+      - name: Save Debug APK and checksum to release folder
         run: |
           mkdir -p release
           cp app/build/outputs/apk/debug/app-debug.apk release/py-line-explorer-debug.apk
+          (cd release && sha256sum py-line-explorer-debug.apk > py-line-explorer-debug.apk.sha256)
+          ls -lh release/
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: py-line-explorer-debug-apk
-          path: release/py-line-explorer-debug.apk
+          path: |
+            release/py-line-explorer-debug.apk
+            release/py-line-explorer-debug.apk.sha256
           if-no-files-found: error
           retention-days: 14
 
       - name: Commit updated APK to release folder
-        if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[skip ci]')
+        if: github.event_name == 'push' && github.ref_type == 'branch' && !contains(github.event.head_commit.message, '[skip ci]')
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add release/py-line-explorer-debug.apk
+          git add release/py-line-explorer-debug.apk release/py-line-explorer-debug.apk.sha256
           if ! git diff --cached --quiet; then
             git commit -m "chore(release): update py-line-explorer-debug.apk [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           else
             echo "No APK changes to commit."
@@ -133,7 +143,9 @@ jobs:
           body: "Automated teaching simulation debug build from commit ${{ github.sha }}."
           prerelease: true
           make_latest: "false"
-          files: release/py-line-explorer-debug.apk
+          files: |
+            release/py-line-explorer-debug.apk
+            release/py-line-explorer-debug.apk.sha256
 
       - name: Upload unit test report
         if: always()

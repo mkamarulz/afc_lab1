@@ -1,4 +1,4 @@
-name: Android Release Build
+name: Android CD Release
 
 on:
   push:
@@ -26,13 +26,15 @@ permissions:
 
 jobs:
   release-build:
-    name: Build & Publish Release
+    name: Test, Sign & Publish Release
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Determine release tag & build format
         id: meta
@@ -57,7 +59,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "::error::Configure KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD in GitHub repository secrets before running this workflow."
+            echo "::error::Configure KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD in GitHub Settings → Secrets and variables → Actions (key alias: upload)."
             exit 1
           fi
 
@@ -87,6 +89,9 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Run unit & Robolectric tests before release
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
       - name: Build signed release artifacts
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
@@ -94,21 +99,34 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           FORMAT="${{ steps.meta.outputs.format }}"
+          TAG="${{ steps.meta.outputs.tag }}"
+          mkdir -p release-files release
           if [ "$FORMAT" = "apk" ] || [ "$FORMAT" = "both" ]; then
             ./gradlew :app:assembleRelease --stacktrace
-            cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/release/py-line-explorer-${{ steps.meta.outputs.tag }}.apk"
+            cp app/build/outputs/apk/release/app-release.apk "release-files/py-line-explorer-${TAG}.apk"
+            cp app/build/outputs/apk/release/app-release.apk "release/py-line-explorer-release.apk"
           fi
           if [ "$FORMAT" = "bundle" ] || [ "$FORMAT" = "both" ]; then
             ./gradlew :app:bundleRelease --stacktrace
-            cp app/build/outputs/bundle/release/app-release.aab "app/build/outputs/bundle/release/py-line-explorer-${{ steps.meta.outputs.tag }}.aab"
+            cp app/build/outputs/bundle/release/app-release.aab "release-files/py-line-explorer-${TAG}.aab"
           fi
+          (cd release-files && sha256sum * > SHA256SUMS.txt)
+          if [ -f release/py-line-explorer-release.apk ]; then
+            (cd release && sha256sum py-line-explorer-release.apk > py-line-explorer-release.apk.sha256)
+          fi
+          ls -lh release-files/ release/
 
-      - name: Collect release files
+      - name: Commit signed release APK to release folder
+        if: github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && (inputs.build_format == 'apk' || inputs.build_format == 'both')
         run: |
-          mkdir -p release-files
-          cp app/build/outputs/apk/release/py-line-explorer-*.apk release-files/ 2>/dev/null || true
-          cp app/build/outputs/bundle/release/py-line-explorer-*.aab release-files/ 2>/dev/null || true
-          ls -la release-files/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release/py-line-explorer-release.apk release/py-line-explorer-release.apk.sha256
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): update py-line-explorer-release.apk (${{ steps.meta.outputs.tag }}) [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Upload release workflow artifacts
         uses: actions/upload-artifact@v4
@@ -118,7 +136,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Save APK/AAB to GitHub Release
+      - name: Save APK/AAB & checksums to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}

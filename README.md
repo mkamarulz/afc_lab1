@@ -60,9 +60,9 @@ The bundled `app/src/main/assets/stations.json` file contains **clearly marked s
 - **Data Layer:** `AssetStationRepository` parses `assets/stations.json` on `Dispatchers.IO` using Moshi codegen; `AfcArchitectureRepository` supplies the structured teaching diagram and glossary.
 - **No Auth / No Backend:** Runs completely offline after install with zero network permissions required.
 
-## GitHub Actions
+## GitHub Actions (CI / CD)
 
-Two workflows are included under `.github/workflows/`:
+Two workflows are included under `.github/workflows/`, and the packaged APK + checksum live in `release/`:
 
-- **`android-ci.yml`** (runs on pushes/PRs to `main`/`master` and manual trigger): validates `app/src/main/assets/stations.json` schema and order, restores `debug.keystore` from `debug.keystore.base64` (with fallback generation), runs `:app:testDebugUnitTest`, builds `:app:assembleDebug`, saves `release/py-line-explorer-debug.apk` (and commits updates with `[skip ci]` on push), uploads artifacts, and updates the **`latest-debug`** GitHub Release prerelease.
-- **`android-release.yml`** (runs on `v*` tag pushes or manual `workflow_dispatch`): builds a signed release APK (default), AAB, or both using `KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` in **GitHub Settings → Secrets and variables → Actions** (alias `upload`), and attaches the files directly to a versioned GitHub Release.
+- **`android-ci.yml` (CI)** — runs on pushes/PRs to `main`/`master` and manual trigger (ignoring `release/**` and `**.md` pushes): validates `app/src/main/assets/stations.json` schema and order, restores `debug.keystore` from `debug.keystore.base64` (with fallback generation), runs `:app:testDebugUnitTest`, builds `:app:assembleDebug`, saves `release/py-line-explorer-debug.apk` and its `.sha256` checksum (committing updates with `[skip ci]`), uploads workflow artifacts, and updates the **`latest-debug`** GitHub Release prerelease.
+- **`android-release.yml` (CD)** — runs on `v*` tag pushes or manual `workflow_dispatch`: runs unit/Robolectric tests, signs the release APK (default), AAB, or both using `KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` in **GitHub Settings → Secrets and variables → Actions** (alias `upload`), generates SHA-256 checksums, updates `release/py-line-explorer-release.apk` on manual branch runs, and publishes a versioned GitHub Release.
