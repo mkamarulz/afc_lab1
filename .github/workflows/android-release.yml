@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "GitHub Release tag (e.g. v1.0.0)"
+        description: "GitHub Release tag (leave blank to use app versionName)"
         required: false
         default: ""
         type: string
@@ -32,20 +32,24 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Determine release tag & build format
         id: meta
         run: |
+          APP_VER=$(grep -oE 'versionName\s*=\s*"[^"]+"' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)"/\1/')
+          if [ -z "$APP_VER" ]; then
+            APP_VER="1.0"
+          fi
           if [ "${{ github.event_name }}" = "push" ]; then
             TAG="${GITHUB_REF_NAME}"
             FORMAT="both"
           else
             TAG="${{ inputs.release_tag }}"
             if [ -z "$TAG" ]; then
-              TAG="v1.0.0-${{ github.run_number }}"
+              TAG="v${APP_VER}-${{ github.run_number }}"
             fi
             FORMAT="${{ inputs.build_format }}"
           fi
@@ -64,13 +68,13 @@ jobs:
           fi
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install Android SDK Platform 37
         run: |
@@ -78,7 +82,7 @@ jobs:
           sdkmanager "platforms;android-37"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Decode release keystore
         env:
@@ -129,7 +133,7 @@ jobs:
           fi
 
       - name: Upload release workflow artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: py-line-explorer-release-${{ steps.meta.outputs.tag }}
           path: release-files/*
@@ -137,11 +141,12 @@ jobs:
           retention-days: 30
 
       - name: Save APK/AAB & checksums to GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: "PY Line Explorer ${{ steps.meta.outputs.tag }}"
           generate_release_notes: true
+          make_latest: "true"
           files: release-files/*
 
       - name: Remove decoded keystore
