@@ -1,29 +1,54 @@
 name: Android Release Build
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
+      release_tag:
+        description: "GitHub Release tag (e.g. v1.0.0)"
+        required: false
+        default: ""
+        type: string
       build_format:
         description: "Release artifact format"
         required: true
-        default: "bundle"
+        default: "apk"
         type: choice
         options:
-          - bundle
           - apk
+          - both
+          - bundle
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   release-build:
-    name: Build Signed Release (${{ inputs.build_format }})
+    name: Build & Publish Release
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Determine release tag & build format
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"
+            FORMAT="both"
+          else
+            TAG="${{ inputs.release_tag }}"
+            if [ -z "$TAG" ]; then
+              TAG="v1.0.0-${{ github.run_number }}"
+            fi
+            FORMAT="${{ inputs.build_format }}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "format=$FORMAT" >> "$GITHUB_OUTPUT"
 
       - name: Verify signing secrets are configured
         env:
@@ -62,35 +87,44 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build signed release artifact
+      - name: Build signed release artifacts
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ "${{ inputs.build_format }}" = "apk" ]; then
+          FORMAT="${{ steps.meta.outputs.format }}"
+          if [ "$FORMAT" = "apk" ] || [ "$FORMAT" = "both" ]; then
             ./gradlew :app:assembleRelease --stacktrace
-          else
+            cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/release/py-line-explorer-${{ steps.meta.outputs.tag }}.apk"
+          fi
+          if [ "$FORMAT" = "bundle" ] || [ "$FORMAT" = "both" ]; then
             ./gradlew :app:bundleRelease --stacktrace
+            cp app/build/outputs/bundle/release/app-release.aab "app/build/outputs/bundle/release/py-line-explorer-${{ steps.meta.outputs.tag }}.aab"
           fi
 
-      - name: Upload release APK
-        if: inputs.build_format == 'apk'
+      - name: Collect release files
+        run: |
+          mkdir -p release-files
+          cp app/build/outputs/apk/release/py-line-explorer-*.apk release-files/ 2>/dev/null || true
+          cp app/build/outputs/bundle/release/py-line-explorer-*.aab release-files/ 2>/dev/null || true
+          ls -la release-files/
+
+      - name: Upload release workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: py-line-explorer-release-apk
-          path: app/build/outputs/apk/release/*.apk
+          name: py-line-explorer-release-${{ steps.meta.outputs.tag }}
+          path: release-files/*
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload release AAB
-        if: inputs.build_format == 'bundle'
-        uses: actions/upload-artifact@v4
+      - name: Save APK/AAB to GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: py-line-explorer-release-aab
-          path: app/build/outputs/bundle/release/*.aab
-          if-no-files-found: error
-          retention-days: 30
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "PY Line Explorer ${{ steps.meta.outputs.tag }}"
+          generate_release_notes: true
+          files: release-files/*
 
       - name: Remove decoded keystore
         if: always()

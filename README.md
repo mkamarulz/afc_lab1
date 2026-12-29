@@ -64,5 +64,5 @@ The bundled `app/src/main/assets/stations.json` file contains **clearly marked s
 
 Two workflows are included under `.github/workflows/`:
 
-- **`android-ci.yml`** (runs on pushes/PRs to `main`/`master` and manual trigger): validates `app/src/main/assets/stations.json` schema and order, restores `debug.keystore` from `debug.keystore.base64` (with fallback generation), runs `:app:testDebugUnitTest`, builds `:app:assembleDebug`, and uploads the debug APK and test report as artifacts.
-- **`android-release.yml`** (manual `workflow_dispatch`): builds a signed release AAB or APK using `KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` configured in **GitHub Settings → Secrets and variables → Actions** (alias `upload`).
+- **`android-ci.yml`** (runs on pushes/PRs to `main`/`master` and manual trigger): validates `app/src/main/assets/stations.json` schema and order, restores `debug.keystore` from `debug.keystore.base64` (with fallback generation), runs `:app:testDebugUnitTest`, builds `:app:assembleDebug`, uploads the APK and test report as artifacts, and saves `py-line-explorer-debug.apk` to the **`latest-debug`** GitHub Release prerelease on pushes.
+- **`android-release.yml`** (runs on `v*` tag pushes or manual `workflow_dispatch`): builds a signed release APK (default), AAB, or both using `KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` in **GitHub Settings → Secrets and variables → Actions** (alias `upload`), and attaches the files directly to a versioned GitHub Release.

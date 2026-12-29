@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-ci-${{ github.ref }}
@@ -98,13 +98,28 @@ jobs:
       - name: Assemble Debug APK
         run: ./gradlew :app:assembleDebug --stacktrace
 
+      - name: Prepare named Debug APK
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/py-line-explorer-debug.apk
+
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: py-line-explorer-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/py-line-explorer-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Save Debug APK to GitHub Release
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-debug
+          name: "PY Line Explorer — Latest Debug APK"
+          body: "Automated teaching simulation debug build from commit ${{ github.sha }}."
+          prerelease: true
+          make_latest: "false"
+          files: app/build/outputs/apk/debug/py-line-explorer-debug.apk
 
       - name: Upload unit test report
         if: always()
